@@ -1,0 +1,86 @@
+<!-- templates/bot/dashboard.html -->
+{% extends 'bob/base.html' %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.total_renames }}</div>
+        <div class="stat-label">Members Renamed</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.total_reverts }}</div>
+        <div class="stat-label">Nickname Reverts</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.total_message_bobifications }}</div>
+        <div class="stat-label">Messages Bobified</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.total_servers }}</div>
+        <div class="stat-label">Active Servers</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-number">{{ uptime }}</div>
+        <div class="stat-label">Bot Uptime</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>
+        <span class="status-indicator {% if bot_connected %}status-connected{% else %}status-disconnected{% endif %}"></span>
+        Bot Status: {% if bot_connected %}Connected{% else %}Disconnected{% endif %}
+    </h3>
+    <p>Last updated: {{ stats.last_updated|date:"M d, Y H:i" }}</p>
+</div>
+
+<div class="card">
+    <h3>Recent Activities</h3>
+    {% if recent_activities %}
+        {% for activity in recent_activities %}
+        <div class="activity-item">
+            <div class="activity-type">{{ activity.get_activity_type_display }}</div>
+            <div class="activity-description">{{ activity.description }}</div>
+            <div class="activity-time">
+                {{ activity.timestamp|date:"M d, Y H:i" }} in {{ activity.server.name }}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>No recent activities</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Connected Servers</h3>
+    <div class="server-list">
+        {% for server in servers %}
+        <div class="server-card">
+            <div class="server-name">{{ server.name }}</div>
+            <div class="server-stats">
+                Members: {{ server.member_count }}<br>
+                Joined: {{ server.joined_at|date:"M d, Y" }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="api-endpoints">
+    <h3>API Endpoints</h3>
+    <a href="/api/stats/" class="api-link">/api/stats/ - Bot statistics (JSON)</a>
+    <a href="/api/servers/" class="api-link">/api/servers/ - Server information (JSON)</a>
+    <a href="/api/activities/" class="api-link">/api/activities/ - Recent activities (JSON)</a>
+    <a href="/api/health/" class="api-link">/api/health/ - Health check (JSON)</a>
+    <a href="/admin/" class="api-link">/admin/ - Django Admin Panel</a>
+</div>
+
+<div style="text-align: center; margin-top: 30px;">
+    <button class="refresh-btn" onclick="location.reload()">
+        🔄 Refresh Dashboard
+    </button>
+</div>
+{% endblock %}
